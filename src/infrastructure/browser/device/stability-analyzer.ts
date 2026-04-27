@@ -23,6 +23,17 @@ function safeParse<T>(raw: string | null): T | null {
   }
 }
 
+export function clearEnvironmentStabilityPersistence(): void {
+  if (typeof window === "undefined") return
+  try {
+    localStorage.removeItem(LAST_ENV_KEY)
+    localStorage.removeItem(ENV_HISTORY_KEY)
+    sessionStorage.removeItem(SESSION_ENV_KEY)
+  } catch {
+    /* storage bloqueado */
+  }
+}
+
 export function analyzeEnvironmentStability(
   environmentId: string,
   options?: { frozen?: boolean }

@@ -13,6 +13,11 @@ export type CertifaceTrustInitOptions = {
   backgroundIntervalMs?: number;
   backgroundMode?: CertifaceTrustBackgroundMode;
   onTrustResult?: (result: TrustAnalysisResult) => void;
+  /**
+   * Se > 0, reexecuta `analyzeTrustFull` com debounce ao redimensionar janela ou
+   * `visualViewport` (abrir/fechar DevTools costuma disparar isso).
+   */
+  reanalyzeOnViewportChangeMs?: number;
 };
 
 export type CertifaceTrustHandle = {
@@ -25,8 +30,40 @@ export type CertifaceTrustHandle = {
 export function init(options?: CertifaceTrustInitOptions): CertifaceTrustHandle {
   const backgroundIntervalMs = options?.backgroundIntervalMs ?? 0;
   const backgroundMode = options?.backgroundMode ?? "light";
+  const viewportDebounceMs = options?.reanalyzeOnViewportChangeMs ?? 0;
   let lastTrust: TrustAnalysisResult | null = null;
   let timer: ReturnType<typeof setInterval> | null = null;
+  let viewportTimer: ReturnType<typeof setTimeout> | null = null;
+  let removeViewportListeners: (() => void) | null = null;
+
+  const scheduleViewportReanalyze = () => {
+    if (viewportDebounceMs <= 0) return;
+    if (viewportTimer !== null) clearTimeout(viewportTimer);
+    viewportTimer = setTimeout(() => {
+      viewportTimer = null;
+      void (async () => {
+        try {
+          const result = await analyzeTrustFull();
+          lastTrust = result;
+          options?.onTrustResult?.(result);
+        } catch {
+          /* fail-safe */
+        }
+      })();
+    }, viewportDebounceMs);
+  };
+
+  if (typeof window !== "undefined" && viewportDebounceMs > 0) {
+    const onViewportSignal = () => {
+      scheduleViewportReanalyze();
+    };
+    window.addEventListener("resize", onViewportSignal);
+    window.visualViewport?.addEventListener("resize", onViewportSignal);
+    removeViewportListeners = () => {
+      window.removeEventListener("resize", onViewportSignal);
+      window.visualViewport?.removeEventListener("resize", onViewportSignal);
+    };
+  }
 
   const runBackgroundTick = async () => {
     try {
@@ -67,6 +104,12 @@ export function init(options?: CertifaceTrustInitOptions): CertifaceTrustHandle 
         clearInterval(timer);
         timer = null;
       }
+      if (viewportTimer !== null) {
+        clearTimeout(viewportTimer);
+        viewportTimer = null;
+      }
+      removeViewportListeners?.();
+      removeViewportListeners = null;
     },
   };
 }

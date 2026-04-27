@@ -18,7 +18,8 @@ export type TokenHistoryEntry = {
   snapshot: DeviceSnapshot
 }
 
-const STORAGE_KEY = "dfp_token_history_v9"
+export const TOKEN_HISTORY_STORAGE_KEY = "dfp_token_history" as const
+
 const MAX_ITEMS = 7
 
 function safeParse<T>(raw: string | null): T | null {
@@ -30,16 +31,16 @@ function safeParse<T>(raw: string | null): T | null {
 }
 
 export function loadTokenHistory(): TokenHistoryEntry[] {
-  const parsed = safeParse<TokenHistoryEntry[]>(localStorage.getItem(STORAGE_KEY))
+  const parsed = safeParse<TokenHistoryEntry[]>(localStorage.getItem(TOKEN_HISTORY_STORAGE_KEY))
   return Array.isArray(parsed) ? parsed : []
 }
 
 function saveTokenHistory(entries: TokenHistoryEntry[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries.slice(-MAX_ITEMS)))
+  localStorage.setItem(TOKEN_HISTORY_STORAGE_KEY, JSON.stringify(entries.slice(-MAX_ITEMS)))
 }
 
 export function clearTokenHistory() {
-  localStorage.removeItem(STORAGE_KEY)
+  localStorage.removeItem(TOKEN_HISTORY_STORAGE_KEY)
 }
 
 export function upsertTokenHistory(res: TokenResult, snapshot: DeviceSnapshot): TokenHistoryEntry[] {
