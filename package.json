@@ -20,8 +20,8 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run build",
-    "smoke": "npm run typecheck && npm run build"
+    "prepublishOnly": "yarn build",
+    "smoke": "yarn typecheck && yarn build"
   },
   "keywords": [
     "certiface",
@@ -35,6 +35,8 @@
     "typescript": "^5.9.0"
   },
   "engines": {
-    "node": ">=18.0.0"
-  }
+    "node": ">=18.0.0",
+    "yarn": ">=1.22.0"
+  },
+  "packageManager": "yarn@1.22.22"
 }
