@@ -9,12 +9,9 @@ export function buildPrefixStable(snapshot: DeviceSnapshot): Record<string, stri
   const b = snapshot.capabilitiesBucket
   return {
     plat: snapshot.platform,
-    browser: snapshot.browserName,
     eng: snapshot.engine,
     os: snapshot.osFamily,
-    cpu: capFromBucket(b, "hc"),
-    mem: capFromBucket(b, "dm"),
-    arch: snapshot.architecture ?? "na",
-    bits: snapshot.bitness ?? "na",
+    hc: capFromBucket(b, "hc"),
+    dm: capFromBucket(b, "dm"),
   }
 }

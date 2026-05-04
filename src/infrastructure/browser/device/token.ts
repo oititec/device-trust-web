@@ -4,26 +4,16 @@ import { norm } from "./canonical"
 export const PUBLIC_HASH_LEN = 13
 export const VOLATILE_HASH_LEN = 13
 
-export const PREFIX_STABLE_KEY_ORDER = [
-  "plat",
-  "browser",
-  "eng",
-  "os",
-  "cpu",
-  "mem",
-  "arch",
-  "bits",
-] as const
+export const PREFIX_STABLE_KEY_ORDER = ["plat", "eng", "os", "hc", "dm"] as const
 
 export const SUFFIX_MUTABLE_KEY_ORDER = [
+  "browser",
+  "arch",
+  "bits",
   "omaj",
-  "bfull",
-  "opver",
   "uplat",
   "wow64",
-  "scr",
-  "gwv",
-  "gwr",
+  "mdl",
 ] as const
 
 export const SUFFIX_VOLATILE_KEY_ORDER = [
@@ -31,11 +21,15 @@ export const SUFFIX_VOLATILE_KEY_ORDER = [
   "tz",
   "umob",
   "bmaj",
+  "bfull",
+  "opver",
   "tp",
   "dpr",
   "cd",
+  "scr",
+  "gwv",
+  "gwr",
   "cv",
-  "mdl",
   "wdrv",
 ] as const
 

@@ -10,42 +10,39 @@ export function parseCapabilitiesBucket(bucket: string): Record<string, string> 
   return out
 }
 
-/**
- * 2º segmento: UA-CH + tela física + WebGL. CPU/mem em bucket ficam no prefixo (mais estáveis). O major (`bmaj`) está no volátil.
- */
 export function buildSuffixStable(snapshot: DeviceSnapshot): Record<string, string> {
+  return {
+    browser: snapshot.browserName,
+    arch: snapshot.architecture ?? "na",
+    bits: snapshot.bitness ?? "na",
+    omaj: snapshot.osMajorVersion,
+    uplat: snapshot.uaChPlatform ?? "na",
+    wow64: snapshot.wow64 ?? "na",
+    mdl: snapshot.model ?? "na",
+  }
+}
+
+export function buildSuffixVolatile(snapshot: DeviceSnapshot): Record<string, string> {
+  const c = parseCapabilitiesBucket(snapshot.capabilitiesBucket)
   const scr =
     typeof window !== "undefined"
       ? `${window.screen.width}x${window.screen.height}`
       : "unknown"
 
   return {
-    omaj: snapshot.osMajorVersion,
-    bfull: snapshot.browserFullVersion ?? snapshot.browserMajorVersion,
-    opver: snapshot.platformVersion ?? snapshot.osMajorVersion,
-    uplat: snapshot.uaChPlatform ?? "na",
-    wow64: snapshot.wow64 ?? "na",
-    scr,
-    gwv: snapshot.webglVendor ?? "na",
-    gwr: snapshot.webglRenderer ?? "na",
-  }
-}
-
-/**
- * 3º segmento: subconjunto estável para token probabilístico — sem rede, prefs de UI, Intl secundário nem duplicar tela (já há `scr` no sufixo).
- */
-export function buildSuffixVolatile(snapshot: DeviceSnapshot): Record<string, string> {
-  const c = parseCapabilitiesBucket(snapshot.capabilitiesBucket)
-  return {
     locale: snapshot.locale,
     tz: snapshot.timezone,
     umob: snapshot.uaChMobile ?? "na",
     bmaj: snapshot.browserMajorVersion,
+    bfull: snapshot.browserFullVersion ?? snapshot.browserMajorVersion,
+    opver: snapshot.platformVersion ?? snapshot.osMajorVersion,
     tp: c.tp ?? "unknown",
     dpr: c.dpr ?? "unknown",
     cd: c.cd ?? "unknown",
+    scr,
+    gwv: snapshot.webglVendor ?? "na",
+    gwr: snapshot.webglRenderer ?? "na",
     cv: snapshot.canvasHash ?? "na",
-    mdl: snapshot.model ?? "na",
     wdrv: snapshot.webdriver ?? "na",
   }
 }
